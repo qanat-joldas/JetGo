@@ -1,4 +1,4 @@
-
+﻿
 from sqlalchemy import select, update, text
 from models import User, Order, TrackingHistory
 
@@ -21,6 +21,10 @@ def ensure_availability(db):
 
 
 def lock_dispatch(db):
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(20261209)"))
+        return
+
     db.execute(
         update(User)
         .where(User.id == -1)
@@ -80,3 +84,4 @@ def dispatch_pending(db):
     db.flush()
 
     return len(waiting)
+
