@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JetGo — Курьерлік жеткізілім</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+
+        <a href="/" class="logo">JetGo.</a>
+
+        <div class="nav-links">
+
+            <a href="/">Басты бет</a>
+
+            <a href="/#services">Қызметтер</a>
+
+            <a href="/#tracking">Бақылау</a>
+
+            {% if user and user.role == "client" %}
+
+            <a href="/client#orders">
+                Менің тапсырыстарым
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% if user %}
+
+        <div style="display:flex;align-items:center;gap:15px;">
+
+            <a href="/client">
+                <strong>👤 {{ user.name }}</strong>
+            </a>
+
+            <form action="/logout" method="post">
+                <button type="submit" class="login-btn">
+                    Шығу
+                </button>
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <a href="/login" class="login-btn">Кіру</a>
+
+        {% endif %}
+
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="hero-content">
+
+            <div class="hero-text">
+
+                <h1>
+                    Қалаған жерге<br>
+                    жылдам жеткіземіз!
+                </h1>
+
+                <p>
+                    Сәлемдемелерді, құжаттарды және
+                    жүктерді оңай әрі қауіпсіз жеткізіңіз.
+                </p>
+
+                <a href="#services" class="primary-btn">
+                    Қызметті таңдау →
+                </a>
+
+            </div>
+
+            <div class="hero-image">
+
+                <svg viewBox="0 0 480 340"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <circle cx="250" cy="165" r="155"
+                            fill="#ffda80"/>
+
+                    <ellipse cx="250" cy="290"
+                             rx="205" ry="19" fill="#e0a72e"/>
+
+                    <rect x="60" y="100" width="255"
+                          height="155" rx="18" fill="#00866c"/>
+
+                    <path d="M315 150 H380 L432 210
+                             V255 H315 Z" fill="#006b55"/>
+
+                    <path d="M332 164 H371 L404 205
+                             H332 Z" fill="#d9f7ef"/>
+
+                    <circle cx="120" cy="260" r="34"
+                            fill="#263238"/>
+
+                    <circle cx="120" cy="260" r="15"
+                            fill="#eeeeee"/>
+
+                    <circle cx="365" cy="260" r="34"
+                            fill="#263238"/>
+
+                    <circle cx="365" cy="260" r="15"
+                            fill="#eeeeee"/>
+
+                    <text x="187" y="190"
+                          font-size="55"
+                          font-family="Arial"
+                          font-weight="bold"
+                          fill="white"
+                          text-anchor="middle">JetGo.</text>
+
+                    <rect x="18" y="218"
+                          width="62" height="65"
+                          rx="5" fill="#bd8549"/>
+
+                    <rect x="43" y="218"
+                          width="13" height="65"
+                          fill="#f2d4a2"/>
+
+                </svg>
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section" id="services">
+
+        <h2>Қандай қызмет қажет?</h2>
+
+        <div class="service-grid">
+
+            {% for service in services %}
+
+            <a class="service-card"
+               href="/client?service_id={{ service.id }}">
+
+                <div class="service-icon">
+
+                    {% if service.icon == "package" %}
+                        📦
+                    {% elif service.icon == "file-text" %}
+                        📄
+                    {% elif service.icon == "bike" %}
+                        🛵
+                    {% else %}
+                        🚚
+                    {% endif %}
+
+                </div>
+
+                <h3>{{ service.name }}</h3>
+
+                <p>{{ service.description }}</p>
+
+                <strong>{{ service.price | int }} ₸</strong>
+
+                <div style="margin-top:20px;color:#00866c;">
+                    Тапсырыс беру →
+                </div>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="section" id="tracking">
+
+        <div class="tracking-box">
+
+            <h2>Сәлемдемеңіз қайда?</h2>
+
+            <p>
+                Трек-нөмір арқылы жеткізіліміңізді бақылаңыз.
+            </p>
+
+            <form action="/#tracking"
+                  method="get"
+                  class="tracking-form">
+
+                <input type="text"
+                       name="tracking"
+                       placeholder="Трек-нөмірді енгізіңіз"
+                       value="{{ tracking }}"
+                       required>
+
+                <button type="submit">Іздеу</button>
+
+            </form>
+
+            {% if tracking %}
+
+                {% if order %}
+
+                <div class="result">
+
+                    <strong>{{ order.tracking_number }}</strong>
+
+                    <p>Мәртебесі: {{ order.status }}</p>
+
+                </div>
+
+                {% else %}
+
+                <div class="error">
+                    Сәлемдеме табылмады.
+                    Трек-нөмірді тексеріңіз.
+                </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 JetGo</p>
+</footer>
+
+</body>
+</html>

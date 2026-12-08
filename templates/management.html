@@ -1,0 +1,353 @@
+
+{% extends "admin.html" %}
+
+{% block content %}
+<script src="/static/order-tools.js?v=3" defer></script>
+
+
+<style>
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.management-card {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+}
+
+.management-card strong {
+    color: #00866c;
+    font-size: 30px;
+    display: block;
+    margin-top: 12px;
+}
+
+.management-form {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.management-form input,
+.management-form select,
+.management-form textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d7e2dc;
+    border-radius: 12px;
+    background: white;
+    font: inherit;
+}
+
+.management-form label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.save-btn {
+    background: #00866c;
+    color: white;
+    padding: 14px 22px;
+    border: 0;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.delete-btn {
+    background: #ffeded;
+    color: #b52828;
+    border: 0;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.management-service {
+    padding: 22px;
+    border: 1px solid #dce8e1;
+    border-radius: 18px;
+    margin-bottom: 18px;
+}
+
+.management-panel {
+    margin-bottom: 25px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-table th,
+.users-table td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #e4eae6;
+}
+
+.users-table th {
+    background: #f4f8f6;
+}
+
+@media(max-width: 700px) {
+    .management-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<h1>Жүйені басқару</h1>
+
+<section class="management-grid">
+
+    <div class="management-card">
+        Жеткізілген тапсырыстар құны
+
+        <strong>
+            {{ delivered_total | int }} ₸
+        </strong>
+    </div>
+
+    <div class="management-card">
+        Төленген
+
+        <strong>
+            {{ paid_total | int }} ₸
+        </strong>
+    </div>
+
+    <div class="management-card">
+        Төленбеген
+
+        <strong>
+            {{ unpaid_total | int }} ₸
+        </strong>
+    </div>
+
+</section>
+
+<section class="panel management-panel" id="services">
+
+    <h2>Қызметтерді басқару</h2>
+
+    {% for service in services %}
+
+    <article class="management-service">
+
+        <h3>{{ service.name }}</h3>
+
+        <form class="management-form"
+              action="/admin/service/edit/{{ service.id }}"
+              method="post">
+
+            <label>Қызмет атауы</label>
+
+            <input name="name"
+                   value="{{ service.name }}"
+                   maxlength="100"
+                   required>
+
+            <label>Сипаттамасы</label>
+
+            <textarea name="description"
+                      maxlength="500">{{ service.description or "" }}</textarea>
+
+            <label>Бағасы (₸)</label>
+
+            <input type="number"
+                   name="price"
+                   value="{{ service.price | int }}"
+                   min="1"
+                   max="10000000"
+                   required>
+
+            <button class="save-btn" type="submit">
+                Өзгерістерді сақтау
+            </button>
+
+        </form>
+
+        <form action="/admin/service/delete/{{ service.id }}"
+              method="post"
+              onsubmit="return confirm('Қызметті жоясыз ба?')">
+
+            <button class="delete-btn" type="submit">
+                Жою
+            </button>
+
+        </form>
+
+    </article>
+
+    {% endfor %}
+
+</section>
+
+<section class="panel management-panel">
+
+    <h2>Жаңа қызмет қосу</h2>
+
+    <form class="management-form"
+          action="/admin/service/add"
+          method="post">
+
+        <input name="name"
+               placeholder="Қызмет атауы"
+               maxlength="100"
+               required>
+
+        <textarea name="description"
+                  maxlength="500"
+                  placeholder="Қызмет сипаттамасы"
+                  required></textarea>
+
+        <input type="number"
+               name="price"
+               placeholder="Бағасы (₸)"
+               min="1"
+               max="10000000"
+               required>
+
+        <select name="icon">
+
+            <option value="package">📦 Сәлемдеме</option>
+            <option value="file-text">📄 Құжаттар</option>
+            <option value="bike">🛵 Экспресс</option>
+            <option value="truck">🚚 Жүк</option>
+
+        </select>
+
+        <button class="save-btn" type="submit">
+            Қызмет қосу
+        </button>
+
+    </form>
+
+</section>
+
+<section class="panel management-panel" id="users">
+
+    <h2>Пайдаланушылар</h2>
+
+    <div style="background:#e5f5ef;padding:18px;
+                border-radius:15px;margin:18px 0">
+
+        <strong style="color:#00866c">
+            Онлайн курьерлер: {{ online_ids | length }}
+        </strong>
+
+        {% for person in users if person.role == "courier" %}
+
+        <p style="margin-top:12px">
+            {{ person.name }} —
+
+            {% if person.id in online_ids %}
+                <strong style="color:#00866c">● Онлайн</strong>
+            {% else %}
+                <strong style="color:#888">● Офлайн</strong>
+            {% endif %}
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+    <p>
+        Клиенттер: {{ clients }} |
+        Курьерлер: {{ couriers }}
+    </p>
+
+    <div class="table-wrap">
+
+        <table class="users-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Аты</th>
+                    <th>Email</th>
+                    <th>Телефон</th>
+                    <th>Рөл</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for person in users %}
+
+                <tr>
+                    <td>{{ person.id }}</td>
+                    <td>{{ person.name }}</td>
+                    <td>{{ person.email }}</td>
+                    <td>{{ person.phone }}</td>
+                    <td>
+
+                        {% if person.role == "admin" %}
+                            Әкімші
+                        {% elif person.role == "courier" %}
+                            Курьер
+                        {% else %}
+                            Клиент
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>Жаңа курьер қосу</h2>
+
+    <form class="management-form"
+          action="/admin/courier/add"
+          method="post"
+          autocomplete="off">
+
+        <input name="name"
+               placeholder="Курьердің аты-жөні"
+               required>
+
+        <input type="email"
+               name="email"
+               placeholder="Электрондық пошта"
+               required>
+
+        <input type="tel"
+               name="phone"
+               placeholder="+7 700 000 00 00"
+               required>
+
+        <input type="password"
+               name="password"
+               minlength="8"
+               maxlength="128"
+               autocomplete="new-password"
+               placeholder="Құпиясөз"
+               required>
+
+        <button class="save-btn" type="submit">
+            Курьерді тіркеу
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>JetGo — Аккаунт</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            background: #f4f8f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-header {
+            background: #ffc244;
+            padding: 20px 35px;
+        }
+
+        .auth-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .auth-card {
+            background: white;
+            width: 100%;
+            max-width: 460px;
+            padding: 40px;
+            border-radius: 28px;
+            box-shadow: 0 10px 45px #0000000d;
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #68736e;
+            margin-bottom: 28px;
+        }
+
+        .auth-form label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #d7e2dc;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .auth-form input:focus {
+            border-color: #00866c;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: #00866c;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .auth-btn:hover {
+            background: #006b55;
+        }
+
+        .auth-bottom {
+            text-align: center;
+            border-top: 1px solid #eeeeee;
+            margin-top: 25px;
+            padding-top: 20px;
+            color: #68736e;
+            line-height: 1.8;
+        }
+
+        .auth-bottom a {
+            color: #00866c;
+            font-weight: bold;
+        }
+
+        .success-message {
+            background: #e0f5e9;
+            color: #087a44;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 500px) {
+            .auth-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="auth-header">
+    <a href="/" class="logo">JetGo.</a>
+</header>
+
+<main class="auth-wrapper">
+
+    <section class="auth-card">
+
+        {% block content %}
+
+        <h1>Қош келдіңіз!</h1>
+
+        <p class="subtitle">
+            Аккаунтыңызға кіріңіз
+        </p>
+
+        {% if registered %}
+        <div class="success-message">
+            Тіркелу сәтті аяқталды!
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form action="/login"
+              method="post"
+              class="auth-form">
+
+            <label for="email">
+                Электрондық пошта
+            </label>
+
+            <input id="email"
+                   type="email"
+                   name="email"
+                   placeholder="example@mail.com"
+                   autocomplete="email"
+                   required>
+
+            <label for="password">
+                Құпиясөз
+            </label>
+
+            <input id="password"
+                   type="password"
+                   name="password"
+                   placeholder="Құпиясөзді енгізіңіз"
+                   autocomplete="current-password"
+                   required>
+
+            <button class="auth-btn" type="submit">
+                Кіру
+            </button>
+
+        </form>
+
+        <div class="auth-bottom">
+            Аккаунтыңыз жоқ па?
+            <a href="/register">Тіркелу</a>
+        </div>
+
+        {% endblock %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

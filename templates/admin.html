@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>JetGo — Кабинет</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+<style>
+body {
+    background: #f4f8f6;
+}
+
+.dashboard {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 25px;
+}
+
+.dashboard h1 {
+    font-size: 34px;
+    margin-bottom: 28px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.stat, .panel {
+    background: white;
+    border-radius: 22px;
+    padding: 25px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 34px;
+    color: #00866c;
+    margin-bottom: 8px;
+}
+
+.stat p, .order p {
+    color: #68736e;
+    line-height: 1.6;
+}
+
+.order {
+    border: 1px solid #dce8e1;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.status {
+    background: #fff1cc;
+    color: #805b00;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.done {
+    background: #d9f5e4;
+    color: #00844d;
+}
+
+.order p {
+    margin: 8px 0;
+}
+
+.price {
+    color: #00866c;
+    font-size: 24px;
+}
+
+.action-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.action-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #d7e2dc;
+    border-radius: 12px;
+    font: inherit;
+}
+
+.action-form button {
+    border: 0;
+    background: #00866c;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #68736e;
+}
+
+.note {
+    margin-bottom: 20px;
+    color: #68736e;
+}
+
+.order-top strong {
+    overflow-wrap: anywhere;
+}
+
+.admin-nav {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-weight: bold;
+}
+
+.admin-nav a:hover {
+    color: #00866c;
+}
+
+@media(max-width: 700px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .action-form {
+        flex-direction: column;
+    }
+
+    .dashboard {
+        padding: 25px 15px;
+    }
+
+    .panel, .stat {
+        padding: 18px;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<nav class="navbar">
+
+    <a href="/" class="logo">JetGo.</a>
+
+    {% if user.role == "admin" %}
+
+    <div class="admin-nav">
+
+        <a href="/admin">
+            Тапсырыстар
+        </a>
+
+        <a href="/admin/management">
+            Басқару
+        </a>
+
+    </div>
+
+    {% endif %}
+
+    <strong>{{ user.name }}</strong>
+
+    <form action="/logout" method="post">
+
+        <button class="login-btn" type="submit">
+            Шығу
+        </button>
+
+    </form>
+
+</nav>
+
+</header>
+
+<main class="dashboard">
+
+{% block content %}
+<script src="/static/order-tools.js?v=3" defer></script>
+
+
+
+
+<h1>Басқару тақтасы</h1>
+
+<section class="stats">
+
+    <div class="stat">
+        <strong>{{ total }}</strong>
+        <p>Барлығы</p>
+    </div>
+
+    <div class="stat">
+        <strong>{{ waiting }}</strong>
+        <p>Кезекте</p>
+    </div>
+
+    <div class="stat">
+        <strong>{{ active }}</strong>
+        <p>Белсенді</p>
+    </div>
+
+    <div class="stat">
+        <strong>{{ completed }}</strong>
+        <p>Жеткізілген</p>
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>Тапсырыстар</h2>
+
+    <p class="note">
+        Курьерлер автоматты түрде тағайындалады.
+    </p>
+
+    {% for order in orders %}
+
+    <article class="order">
+
+        <div class="order-top">
+
+            <strong>
+                {{ order.tracking_number }}
+            </strong>
+
+            <span class="status
+                {% if order.status == 'Жеткізілді' %}
+                done
+                {% endif %}">
+
+                {{ order.status }}
+
+            </span>
+
+        </div>
+
+        <h3>{{ order.service.name }}</h3>
+
+        <p>Клиент: {{ order.client.name }}</p>
+
+        <p>
+            Алушы: {{ order.receiver_name }}
+            · {{ order.receiver_phone }}
+        </p>
+
+        <p>
+            📍 {{ order.from_address }}
+            → {{ order.to_address }}
+        </p>
+
+        <p>
+            Курьер:
+
+            {% if order.courier %}
+                {{ order.courier.name }}
+            {% else %}
+                Бос курьер күтілуде
+            {% endif %}
+        </p>
+
+        <p>Төлем: {{ order.payment_status }}</p>
+
+        <strong class="price">
+            {{ order.price | int }} ₸
+        </strong>
+
+        <p>
+
+            <a style="color:#00866c"
+               href="/tracking/{{ order.tracking_number }}">
+
+                Бақылау →
+
+            </a>
+
+        </p>
+
+    </article>
+
+    {% else %}
+
+    <div class="empty">
+        Тапсырыстар жоқ
+    </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}
+
+</main>
+
+</body>
+</html>

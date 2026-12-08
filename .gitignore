@@ -1,0 +1,36 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+.env
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Database
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Backups
+*.bak
+*.bak.*
+*копия*
+JetGo-backups/
+
+# Editors
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db

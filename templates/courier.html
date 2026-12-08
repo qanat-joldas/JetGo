@@ -1,0 +1,41 @@
+{% extends "admin.html" %}
+{% block content %}
+<script src="/static/order-tools.js?v=3" defer></script>
+
+<h1>Менің жеткізілімдерім</h1>
+<p class="note">Бір жеткізілімді аяқтаған соң кезектегі тапсырыс автоматты тағайындалады.</p>
+<section class="panel">
+{% for order in orders %}
+<article class="order">
+<div class="order-top"><strong>{{ order.tracking_number }}</strong><span class="status {% if order.status == 'Жеткізілді' %}done{% endif %}">{{ order.status }}</span></div>
+<h3>{{ order.service.name }}</h3>
+<p>Жіберуші: {{ order.sender_name }}</p>
+<p>Алушы: {{ order.receiver_name }}</p>
+<p>Телефон: <a href="tel:{{ order.receiver_phone }}">{{ order.receiver_phone }}</a></p>
+<p>📍 Алып кету: {{ order.from_address }}</p>
+<p>📍 Жеткізу: {{ order.to_address }}</p>
+{% if order.description %}<p>Ақпарат: {{ order.description }}</p>{% endif %}
+<strong class="price">{{ order.price | int }} ₸</strong>
+{% if order.status in ['Курьерге берілді', 'Жолда'] %}
+<div class="gps-control" data-order="{{ order.id }}" style="margin-top:18px">
+<p>GPS қосылған кезде осы тапсырыстың клиенті орналасқан жеріңізді көре алады.</p>
+<button type="button" class="login-btn gps-start">GPS қосу</button>
+<button type="button" class="login-btn gps-stop" disabled>GPS тоқтату</button>
+<p class="gps-message" role="status">GPS өшірулі</p>
+</div>
+{% endif %}
+<p><a style="color:#00866c" href="/tracking/{{ order.tracking_number }}">Карта және жеткізілім тарихы →</a></p>
+{% if order.status in next_status %}
+<form class="action-form" action="/courier/status/{{ order.id }}" method="post">
+<input type="hidden" name="expected_status" value="{{ order.status }}">
+
+<button type="submit">{% if order.status == 'Курьер тағайындалды' %}Сәлемдемені қабылдау{% elif order.status == 'Курьерге берілді' %}Жолға шығу{% else %}Жеткізілді{% endif %}</button>
+</form>
+{% else %}<p>✓ Жеткізілім аяқталды</p>{% endif %}
+</article>
+{% else %}<div class="empty">Сізге әзірге тапсырыс тағайындалмаған.</div>{% endfor %}
+</section>
+<script src="/static/courier-gps.js" defer></script>
+<script src="/static/courier-mode.js" defer></script>
+{% endblock %}
+

@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JetGo — Жеке кабинет</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            background: #f4f8f6;
+        }
+
+        .dashboard {
+            max-width: 1150px;
+            margin: auto;
+            padding: 40px 25px;
+        }
+
+        .dashboard h1 {
+            font-size: 34px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 25px #00000008;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #d7e2dc;
+            border-radius: 12px;
+            background: white;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #00866c;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .order-btn {
+            width: 100%;
+            border: none;
+            background: #00866c;
+            color: white;
+            border-radius: 30px;
+            padding: 17px;
+            font-weight: bold;
+        }
+
+        .order-btn:hover {
+            background: #006b55;
+        }
+
+        .order-card {
+            border: 1px solid #e0eae4;
+            padding: 22px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #fff1cc;
+            color: #805b00;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .order-card p {
+            margin: 10px 0;
+            line-height: 1.6;
+            color: #68736e;
+        }
+
+        .order-price {
+            color: #00866c;
+            font-size: 23px;
+        }
+
+        .success-message {
+            background: #def5e7;
+            color: #087a44;
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .track-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #00866c;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #68736e;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+
+        <a href="/" class="logo">JetGo.</a>
+
+        <div class="nav-links">
+            <a href="/">Басты бет</a>
+            <a href="#orders">Менің тапсырыстарым</a>
+        </div>
+
+        <form action="/logout" method="post">
+            <button class="login-btn" type="submit">
+                Шығу
+            </button>
+        </form>
+
+    </nav>
+</header>
+
+<main class="dashboard">
+
+    <h1>Сәлем, {{ user.name }}!</h1>
+
+    {% if created %}
+    <div class="success-message">
+        Тапсырысыңыз сәтті қабылданды!
+    </div>
+    {% endif %}
+
+    <section class="panel">
+
+        <h2>Жаңа жеткізілім</h2>
+
+        <form action="/create-order"
+              method="post"
+              class="form-grid">
+
+            <div class="full">
+
+                <label for="service_id">Қызмет түрі</label>
+
+                <select name="service_id"
+                        id="service_id"
+                        required>
+
+                    {% for service in services %}
+
+                    <option value="{{ service.id }}"
+                            data-price="{{ service.price | int }}"
+                            {% if selected_service == service.id %}
+                            selected
+                            {% endif %}>
+
+                        {{ service.name }} —
+                        {{ service.price | int }} ₸
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+                <label>Жіберушінің аты-жөні</label>
+
+                <input type="text"
+                       name="sender_name"
+                       value="{{ user.name }}"
+                       maxlength="100"
+                       required>
+            </div>
+
+            <div>
+                <label>Алушының аты-жөні</label>
+
+                <input type="text"
+                       name="receiver_name"
+                       placeholder="Аты-жөнін енгізіңіз"
+                       maxlength="100"
+                       required>
+            </div>
+
+            <div>
+                <label>Алушының телефон нөмірі</label>
+
+                <input type="tel"
+                       name="receiver_phone"
+                       placeholder="+7 700 000 00 00"
+                       minlength="7"
+                       maxlength="20"
+                       required>
+            </div>
+
+            <div>
+                <label>Төлем әдісі</label>
+
+                <select name="payment_method" required>
+                    <option value="Қолма-қол">
+                        Қолма-қол
+                    </option>
+
+                    <option value="Картамен">
+                        Картамен төлеу
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Қайдан алып кетеміз?</label>
+
+                <input type="text"
+                       name="from_address"
+                       placeholder="Қала, көше, үй"
+                       maxlength="250"
+                       required>
+            </div>
+
+            <div>
+                <label>Қайда жеткіземіз?</label>
+
+                <input type="text"
+                       name="to_address"
+                       placeholder="Қала, көше, үй"
+                       maxlength="250"
+                       required>
+            </div>
+
+            <div class="full">
+
+                <label>Қосымша ақпарат</label>
+
+                <textarea name="description"
+                          maxlength="1000"
+                          placeholder="Сәлемдеменің сипаттамасы"></textarea>
+
+            </div>
+
+            <div class="full">
+
+                <button class="order-btn"
+                        type="submit"
+                        id="order-button">
+
+                    Тапсырыс беру
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel" id="orders">
+
+        <h2>Менің тапсырыстарым</h2>
+
+        {% for order in orders %}
+
+        <article class="order-card">
+
+            <div class="order-top">
+
+                <strong>
+                    {{ order.tracking_number }}
+                </strong>
+
+                <span class="status">
+                    {{ order.status }}
+                </span>
+
+            </div>
+
+            <h3>{{ order.service.name }}</h3>
+
+            <p>📍 Қайдан: {{ order.from_address }}</p>
+
+            <p>📍 Қайда: {{ order.to_address }}</p>
+
+            <p>Алушы: {{ order.receiver_name }}</p>
+
+            <p>Төлем: {{ order.payment_status }}</p>
+
+            <strong class="order-price">
+                {{ order.price | int }} ₸
+            </strong>
+
+            <p>
+                {{ order.created_at | jetgo_local }} (UTC+5)
+            </p>
+
+            <a class="track-link"
+               href="/?tracking={{ order.tracking_number }}#tracking">
+
+                Жеткізілімді бақылау →
+
+            </a>
+
+        </article>
+
+        {% else %}
+
+        <div class="empty">
+            <h3>📦</h3>
+            <p>Әзірге тапсырыс жоқ</p>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 JetGo</p>
+</footer>
+
+<script>
+    const service = document.getElementById("service_id");
+    const button = document.getElementById("order-button");
+
+    function updatePrice() {
+        const selected = service.options[service.selectedIndex];
+
+        if (selected) {
+            button.textContent =
+                "Тапсырыс беру · " +
+                selected.dataset.price + " ₸";
+        }
+    }
+
+    service.addEventListener("change", updatePrice);
+
+    updatePrice();
+</script>
+
+
+<script src="/static/order-tools.js?v=3" defer></script>
+</body>
+</html>

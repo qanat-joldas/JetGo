@@ -1,0 +1,88 @@
+
+{% extends "login.html" %}
+
+{% block content %}
+
+<h1>Аккаунт ашу</h1>
+
+<p class="subtitle">
+    JetGo қызметтерін пайдалана бастаңыз
+</p>
+
+{% if error %}
+<div class="error">{{ error }}</div>
+{% endif %}
+
+<form action="/signup"
+      method="post"
+      class="auth-form">
+
+    <label for="name">Аты-жөні</label>
+
+    <input id="name"
+           type="text"
+           name="name"
+           placeholder="Аты-жөніңізді енгізіңіз"
+           minlength="2"
+           maxlength="100"
+           autocomplete="name"
+           required>
+
+    <label for="email">
+        Электрондық пошта
+    </label>
+
+    <input id="email"
+           type="email"
+           name="email"
+           placeholder="example@mail.com"
+           autocomplete="email"
+           required>
+
+    <label for="phone">
+        Телефон нөмірі
+    </label>
+
+    <input id="phone"
+           type="tel"
+           name="phone"
+           placeholder="+7 700 000 00 00"
+           minlength="7"
+           maxlength="20"
+           autocomplete="tel"
+           required>
+
+    <label for="password">Құпиясөз</label>
+
+    <input id="password"
+           type="password"
+           name="password"
+           placeholder="Кемінде 8 таңба"
+           minlength="8"
+           maxlength="128"
+           autocomplete="new-password"
+           required>
+
+    <label for="confirm">
+        Құпиясөзді қайталаңыз
+    </label>
+
+    <input id="confirm"
+           type="password"
+           name="confirm_password"
+           placeholder="Құпиясөзді қайталаңыз"
+           autocomplete="new-password"
+           required>
+
+    <button class="auth-btn" type="submit">
+        Тіркелу
+    </button>
+
+</form>
+
+<div class="auth-bottom">
+    Аккаунтыңыз бар ма?
+    <a href="/login">Кіру</a>
+</div>
+
+{% endblock %}
